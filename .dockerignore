@@ -1,0 +1,31 @@
+# Build artifacts
+build/
+build_*/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/*.o
+**/*.a
+**/*.so
+**/*.so.*
+
+# Project-local Python virtualenv (host-only; the image builds its own deps)
+.venv/
+
+# VCS / IDE / OS cruft
+.git/
+.gitignore
+.vscode/
+.idea/
+*.pyc
+__pycache__/
+.DS_Store
+
+# Docs (not needed inside the image)
+*.md
+
+# Local datasets / results — never bake data into the image; mount it instead
+data/
+datasets/
+results/
+*.pcd
+*.csv

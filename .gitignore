@@ -1,0 +1,31 @@
+# CMake build output
+build/
+build_*/
+**/CMakeFiles/
+**/CMakeCache.txt
+cmake-build-*/
+
+# Compiled artifacts
+*.o
+*.a
+*.so
+*.so.*
+*.pyc
+__pycache__/
+
+# pybind11 extension emitted directly into the source tree
+mlio_py/python/mlio_core*.so
+
+# Project-local Python virtualenv (created on demand by run.sh /
+# `python3 -m venv .venv` — see requirements.txt)
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Local datasets / results (never commit data; mount it instead)
+/data/
+/datasets/
+/results/

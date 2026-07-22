@@ -1,0 +1,123 @@
+# ---------------------------------------------------------------------------
+# MLIO Parameters
+# Merged from the four original ROS YAML files:
+#   sensor_params.yaml  graph_params.yaml  ros_params.yaml  kiss_multi.yaml
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Sensor enable flags
+# ---------------------------------------------------------------------------
+sensors:
+  using_gnss:      false   # Enable GNSS position/heading factors
+  using_lidar_odo: true    # Enable LiDAR odometry factors
+  using_kine:      false   # Enable kinematic (wheel-speed) factors
+
+# ---------------------------------------------------------------------------
+# IMU
+# ---------------------------------------------------------------------------
+imu:
+  rate:              100      # [Hz]
+  buffer_length:     200      # number of IMU samples to keep in the buffer
+  gravity_direction: up       # 'up' or 'down' (matches ROS convention)
+  time_offset:       0.0      # [s] offset between IMU and LiDAR timestamps
+
+  # Accelerometer continuous-time noise density  [m/s^2 / sqrt(Hz)]
+  acc_noise_x: 0.0004
+  acc_noise_y: 0.0004
+  acc_noise_z: 0.0004
+
+  # Accelerometer bias random walk  [m/s^3 / sqrt(Hz)]
+  acc_bias_random_walk: 1.0e-05
+
+  # Accelerometer bias prior  [m/s^2]
+  acc_bias_prior: [0.079165, 0.1414, 0.001]
+
+  # Gyroscope continuous-time noise density  [rad/s / sqrt(Hz)]
+  gyr_noise_x: 0.0004
+  gyr_noise_y: 0.0004
+  gyr_noise_z: 0.0004
+
+  # Gyroscope bias random walk  [rad/s^2 / sqrt(Hz)]
+  gyr_bias_random_walk: 1.0e-08
+
+  # Gyroscope bias prior  [rad/s]
+  gyr_bias_prior: [-0.002, 0.0067, 0.0126]
+
+  # Integration / pre-integration noise
+  integration_noise:    1.0e-06
+  bias_acc_omega_preint: 1.0e-03
+
+# ---------------------------------------------------------------------------
+# GTSAM Factor Graph
+# ---------------------------------------------------------------------------
+graph:
+  use_isam:              true
+  smoother_lag:          1.0         # [s] fixed-lag window
+  # Max |t_meas - t_key| when associating LiDAR/GNSS unaries to IMU graph keys.
+  # Default 0.01 rejects mid-tick LiDAR times that land exactly 10 ms off a key.
+  max_search_deviation:  0.015       # [s]
+  additional_iterations: 0
+  find_unused_slots:     false
+  enable_detailed:       true
+  enable_relinearization: true
+  evaluate_nonlinear_error: true
+  cache_linearized:      true
+  partial_relinearization: true
+  relinearize_skip:      1
+
+  # Relinearization thresholds
+  position_relin_th: 5.0e-10
+  rotation_relin_th: 1.0e-10
+  velocity_relin_th: 1.0e-10
+  acc_bias_relin_th: 1.0e-10
+  gyr_bias_relin_th: 1.0e-10
+
+# ---------------------------------------------------------------------------
+# LiDAR odometry
+# ---------------------------------------------------------------------------
+lidar:
+  rate: 10   # [Hz]
+
+  # 6-DoF between-factor noise: [rx, ry, rz, tx, ty, tz]  [rad, m]
+  # Soften tx vs ty/tz: corridor ICP is weak along-track; let IMU carry X.
+  pose_between_noise: [0.1, 0.1, 0.1,  1.0, 0.2, 0.2]
+
+  # 6-DoF unary-factor noise (for single-lidar pose factors)
+  pose_unary_noise:   [0.1, 0.1, 0.1,  1.0, 0.2, 0.2]
+
+# ---------------------------------------------------------------------------
+# Kinematic / wheel-speed
+# ---------------------------------------------------------------------------
+kine:
+  kine_between_noise: [0.1, 0.1, 0.1,  0.5, 0.5, 0.5]
+
+# ---------------------------------------------------------------------------
+# GNSS
+# ---------------------------------------------------------------------------
+gnss:
+  rate:                10      # [Hz]
+  use_reference:       true
+  ref_lat:             45.501286   # [deg] — ENU origin
+  ref_lon:             9.157857
+  ref_alt:             168.407053  # [m]
+  ref_heading:         0.0         # [rad]
+
+  outlier_threshold:   0.65    # [m] jump threshold
+  covariance_threshold: 200.0  # maximum accepted GNSS covariance
+  noise_factor:        50.0    # multiplier on reported GNSS covariance
+
+  heading_noise:       0.1     # [rad] stddev for heading unary factor
+  pitch_noise:         0.2     # [rad] stddev for pitch unary factor
+
+# ---------------------------------------------------------------------------
+# KISS-ICP multi-lidar parameters
+# ---------------------------------------------------------------------------
+kiss:
+  num_lidars:           4
+  voxel_size:           1.0    # [m]
+  max_range:            60.0   # [m]
+  min_range:            0.0    # [m]
+  max_points_per_voxel: 20
+  initial_threshold:    2.0    # [m] initial ICP correspondence distance
+  min_motion_th:        0.1    # [m] minimum motion to trigger map update
+  frame_rate:           10.0   # [Hz]

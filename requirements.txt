@@ -1,0 +1,14 @@
+# Python deps for offline replay + Open3D visualizer (mlio_py).
+# Install into a venv:  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# The mlio_core.*.so extension is built by CMake (see mlio_py/CMakeLists.txt),
+# not installed via pip.
+
+numpy>=1.23
+scipy>=1.13
+PyYAML>=6.0
+open3d>=0.18
+
+# open3d imports open3d.ml, which needs modern NumPy-2-compatible wheels:
+scikit-learn>=1.4
+numexpr>=2.9

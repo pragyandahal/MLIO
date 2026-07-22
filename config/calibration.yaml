@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# MLIO Calibration — static extrinsics for all sensors
+#
+# All transforms expressed as [x, y, z, roll, pitch, yaw]
+#   translation in metres, angles in radians.
+#   T_imu_sensor = rigid transform that maps a point in the sensor frame
+#                  into the IMU frame.
+# ---------------------------------------------------------------------------
+
+imu_frame:  imu
+odom_frame: odom
+map_frame:  map
+
+# ---------------------------------------------------------------------------
+# LiDARs — add/remove entries to match the physical setup.
+# Each sensor uses a 180° horizontal FOV centred on its local +X
+# (smoke generator: front/left/rear/right hemispheres; diagonal overlap OK).
+# ---------------------------------------------------------------------------
+lidars:
+  - frame: lidar_front
+    # IMU is at origin; front lidar is 1.925 m forward, 0.55 m up,
+    # pitched 0.139 rad (≈8°) downward. Covers ahead (±90° about +X).
+    T_imu_lidar: [1.925, 0.0, 0.55,  0.0, 0.139, 0.0]
+
+  - frame: lidar_rear
+    # Rear lidar: 1.925 m behind, 0.55 m up, yawed 180° + 0.139 rad pitch
+    # so local +X points rearward. Covers behind (±90° about local +X).
+    # Format: [x, y, z, roll, pitch, yaw]
+    T_imu_lidar: [-1.925, 0.0, 0.55,  0.0, 0.139, 3.14159]
+
+  - frame: lidar_left
+    # Left lidar: 1.0 m to the left, 0.55 m up, yawed +90°.
+    # Covers port side (±90° about +Y in vehicle frame).
+    T_imu_lidar: [0.0, 1.0, 0.55,  0.0, 0.0, 1.5708]
+
+  - frame: lidar_right
+    # Right lidar: 1.0 m to the right, 0.55 m up, yawed −90°.
+    # Covers starboard (±90° about −Y in vehicle frame).
+    T_imu_lidar: [0.0, -1.0, 0.55,  0.0, 0.0, -1.5708]
+
+# ---------------------------------------------------------------------------
+# GNSS antenna
+# ---------------------------------------------------------------------------
+gnss:
+  frame: gnss
+  # Antenna is 2.6 m above the IMU, no rotation.
+  T_imu_gnss: [0.0, 0.0, 2.6,  0.0, 0.0, 0.0]
